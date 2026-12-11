@@ -1,0 +1,25 @@
+const express = require('express');
+const cors = require('cors');
+const helmet = require('helmet');
+const authRoutes = require('./routes/authRoutes');
+const employeeRoutes = require('./routes/employeeRoutes');
+const taskRoutes = require('./routes/taskRoutes');
+const progressRoutes = require('./routes/progressRoutes');
+const resourceRoutes = require('./routes/resourceRoutes');
+const aiRoutes = require('./routes/aiRoutes');
+const { notFound, errorHandler } = require('./middleware/errorMiddleware');
+
+const app = express();
+app.use(helmet());
+app.use(cors({ origin: process.env.FRONTEND_URL || 'http://localhost:5173' }));
+app.use(express.json({ limit: '1mb' }));
+app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
+app.use('/api/auth', authRoutes);
+app.use('/api/employees', employeeRoutes);
+app.use('/api/tasks', taskRoutes);
+app.use('/api/progress', progressRoutes);
+app.use('/api/resources', resourceRoutes);
+app.use('/api/ai', aiRoutes);
+app.use(notFound);
+app.use(errorHandler);
+module.exports = app;

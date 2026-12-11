@@ -1,0 +1,10 @@
+const router = require('express').Router();
+const { body } = require('express-validator');
+const { protect, authorize } = require('../middleware/authMiddleware');
+const validate = require('../middleware/validate');
+const controller = require('../controllers/employeeController');
+router.use(protect, authorize('admin'));
+router.get('/', controller.list);
+router.post('/', [body('name').trim().notEmpty(), body('email').isEmail().normalizeEmail(), body('password').isLength({ min: 8 })], validate, controller.create);
+router.delete('/:id', controller.remove);
+module.exports = router;

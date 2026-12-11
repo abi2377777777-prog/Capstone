@@ -1,0 +1,12 @@
+const router = require('express').Router();
+const { body } = require('express-validator');
+const { protect, authorize } = require('../middleware/authMiddleware');
+const validate = require('../middleware/validate');
+const controller = require('../controllers/taskController');
+router.use(protect);
+router.get('/', controller.list);
+router.post('/', authorize('admin'), [body('title').trim().notEmpty().isLength({ max: 120 }), body('employeeId').isMongoId()], validate, controller.create);
+router.patch('/:id/complete', controller.complete);
+router.patch('/:id', authorize('admin'), controller.update);
+router.delete('/:id', authorize('admin'), controller.remove);
+module.exports = router;

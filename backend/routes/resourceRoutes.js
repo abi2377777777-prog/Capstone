@@ -1,0 +1,11 @@
+const router = require('express').Router();
+const multer = require('multer');
+const { protect, authorize } = require('../middleware/authMiddleware');
+const controller = require('../controllers/resourceController');
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: Number(process.env.MAX_PDF_SIZE_BYTES || 5242880) } });
+router.use(protect);
+router.get('/', controller.list);
+router.get('/:id/download', controller.download);
+router.post('/', authorize('admin'), upload.single('file'), controller.upload);
+router.delete('/:id', authorize('admin'), controller.remove);
+module.exports = router;
